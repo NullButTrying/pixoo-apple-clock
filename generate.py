@@ -1,16 +1,16 @@
 import os
+import textwrap
 import requests
-from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
 
 USER = os.environ["LISTENBRAINZ_USER"]
 
 # Pink color palette (RGB)
 BG_PINK = (38, 12, 28)        # Deep plum-pink background
-CARD_PINK = (64, 20, 48)      # Soft rose card
-ACCENT_PINK = (255, 105, 180) # Hot pink border & badge
-TEXT_WHITE = (255, 240, 248)  # Crisp pinkish-white text
-TEXT_SUB = (255, 182, 213)    # Pastel pink artist text
+PANEL_PINK = (64, 20, 48)     # Soft rose inner box
+ACCENT_PINK = (255, 105, 180) # Hot pink header & border
+TEXT_WHITE = (255, 240, 248)  # Crisp pinkish-white song title
+TEXT_SUB = (255, 182, 213)    # Pastel pink artist name
 
 # Check live playing first, fallback to latest listen
 now_url = f"https://listenbrainz.org{USER}/playing-now"
@@ -27,40 +27,40 @@ else:
 
 title = meta.get("track_name", "No Track")
 artist = meta.get("artist_name", "Apple Music")
-release_mbid = meta.get("mbid_mapping", {}).get("release_mbid", "")
-art_url = f"https://coverartarchive.org{release_mbid}/front-250" if release_mbid else ""
 
 # Create 64x64 canvas
 img = Image.new("RGB", (64, 64), BG_PINK)
 draw = ImageDraw.Draw(img)
 
-# Pink border & header bar
+# Outer pink border & top status bar
 draw.rectangle([0, 0, 63, 63], outline=ACCENT_PINK, width=1)
-draw.rectangle([1, 1, 62, 9], fill=ACCENT_PINK)
+draw.rectangle([1, 1, 62, 10], fill=ACCENT_PINK)
 
 font = ImageFont.load_default()
 status = "PLAYING" if is_playing else "RECENT"
 draw.text((4, 0), status, fill=(255, 255, 255), font=font)
 
-# Album art (32x32 centered via Cover Art Archive)
-art_box = (16, 12, 48, 44)
-art_loaded = False
-if art_url:
-    try:
-        art_resp = requests.get(art_url, timeout=10)
-        if art_resp.status_code == 200:
-            art = Image.open(BytesIO(art_resp.content)).convert("RGB").resize((32, 32), Image.Resampling.LANCZOS)
-            img.paste(art, (16, 12))
-            art_loaded = True
-    except Exception:
-        pass
+# Cute pixel music note in top-right corner
+note_pixels = [(56, 3), (57, 3), (58, 3), (56, 4), (56, 5), (56, 6), (55, 6), (55, 7), (56, 7)]
+for px, py in note_pixels:
+    draw.point((px, py), fill=(255, 255, 255))
 
-if not art_loaded:
-    draw.rectangle(art_box, fill=CARD_PINK, outline=ACCENT_PINK)
+# Track title (up to 2 wrapped lines)
+title_lines = textwrap.wrap(title, width=10)[:2]
+y = 14
+for line in title_lines:
+    draw.text((3, y), line, fill=TEXT_WHITE, font=font)
+    y += 10
 
-# Track title & artist (trimmed to fit 64px width)
-draw.text((3, 45), title[:10], fill=TEXT_WHITE, font=font)
-draw.text((3, 54), artist[:10], fill=TEXT_SUB, font=font)
+# Pink divider line
+draw.line([(4, 37), (59, 37)], fill=ACCENT_PINK, width=1)
+
+# Artist name (up to 2 wrapped lines)
+artist_lines = textwrap.wrap(artist, width=10)[:2]
+y = 41
+for line in artist_lines:
+    draw.text((3, y), line, fill=TEXT_SUB, font=font)
+    y += 10
 
 os.makedirs("docs", exist_ok=True)
 img.save("docs/nowplaying.png")
