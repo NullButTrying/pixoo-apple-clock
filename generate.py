@@ -3,11 +3,10 @@ import textwrap
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-USER = os.environ["LISTENBRAINZ_USER"]
+USER = os.environ.get("LISTENBRAINZ_USER", "burgerman222").strip() or "burgerman222"
 
 # Pink color palette (RGB)
 BG_PINK = (38, 12, 28)        # Deep plum-pink background
-PANEL_PINK = (64, 20, 48)     # Soft rose inner box
 ACCENT_PINK = (255, 105, 180) # Hot pink header & border
 TEXT_WHITE = (255, 240, 248)  # Crisp pinkish-white song title
 TEXT_SUB = (255, 182, 213)    # Pastel pink artist name
