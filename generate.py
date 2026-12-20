@@ -1,4 +1,3 @@
-import json
 import requests
 
 USER = "burgerman222"
@@ -15,7 +14,6 @@ else:
 title = meta.get("track_name", "No Track")
 artist = meta.get("artist_name", "Apple Music")
 
-payload = {"DispData": f"{title} - {artist}"}
-
+# Write plain text directly so Pixoo displays ONLY "Song - Artist"
 with open("nowplaying.json", "w", encoding="utf-8") as f:
-    json.dump(payload, f)
+    f.write(f"{title} - {artist}")
