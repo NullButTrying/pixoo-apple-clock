@@ -1,15 +1,14 @@
-name: Update Pixoo Pink Card
+name: Push Pink Ticker to Pixoo
 
 on:
   schedule:
     - cron: '*/5 * * * *'
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
-  build:
+  push-to-pixoo:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -22,14 +21,8 @@ jobs:
       - name: Install dependencies
         run: pip install requests pillow
 
-      - name: Generate pink image
+      - name: Push pink ticker GIF to Pixoo-64
         env:
-          LISTENBRAINZ_USER: ${{ secrets.LISTENBRAINZ_USER }}
+          DIVOOM_EMAIL: ${{ secrets.DIVOOM_EMAIL }}
+          DIVOOM_PASSWORD: ${{ secrets.DIVOOM_PASSWORD }}
         run: python generate.py
-
-      - name: Commit image to GitHub Pages
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add docs/nowplaying.gif
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update now playing gif" && git push)
