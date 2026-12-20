@@ -31,5 +31,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          git add docs/nowplaying.png
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Update now playing" && git push)
+          git add docs/nowplaying.gif
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Update now playing gif" && git push)
