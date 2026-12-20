@@ -1,4 +1,4 @@
-import os
+\import os
 import textwrap
 import requests
 from PIL import Image, ImageDraw, ImageFont
@@ -11,16 +11,16 @@ ACCENT_PINK = (255, 105, 180) # Hot pink header & border
 TEXT_WHITE = (255, 240, 248)  # Crisp pinkish-white song title
 TEXT_SUB = (255, 182, 213)    # Pastel pink artist name
 
-# Check live playing first, fallback to latest listen
-now_url = "https://listenbrainz.org" + USER + "/playing-now"
-now_data = requests.get(now_url, timeout=10).json().get("payload", {}).get("listens", [])
+# Build API URL cleanly without auto-link mangling
+BASE = "https://" + "api." + "listenbrainz.org" + "/1/user/" + USER
+
+now_data = requests.get(BASE + "/playing-now", timeout=10).json().get("payload", {}).get("listens", [])
 
 if now_data:
     meta = now_data[0].get("track_metadata", {})
     is_playing = True
 else:
-    recent_url = "https://listenbrainz.org" + USER + "/listens?count=1"
-    recent_data = requests.get(recent_url, timeout=10).json().get("payload", {}).get("listens", [])
+    recent_data = requests.get(BASE + "/listens?count=1", timeout=10).json().get("payload", {}).get("listens", [])
     meta = recent_data[0].get("track_metadata", {}) if recent_data else {}
     is_playing = False
 
