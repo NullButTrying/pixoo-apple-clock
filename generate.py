@@ -1,4 +1,4 @@
-\import os
+import os
 import textwrap
 import requests
 from PIL import Image, ImageDraw, ImageFont
