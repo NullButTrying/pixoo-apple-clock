@@ -3,7 +3,7 @@ import textwrap
 import requests
 from PIL import Image, ImageDraw, ImageFont
 
-USER = os.environ.get("LISTENBRAINZ_USER", "burgerman222").strip() or "burgerman222"
+USER = "burgerman222"
 
 # Pink color palette (RGB)
 BG_PINK = (38, 12, 28)        # Deep plum-pink background
@@ -12,14 +12,14 @@ TEXT_WHITE = (255, 240, 248)  # Crisp pinkish-white song title
 TEXT_SUB = (255, 182, 213)    # Pastel pink artist name
 
 # Check live playing first, fallback to latest listen
-now_url = f"https://listenbrainz.org{USER}/playing-now"
+now_url = "https://listenbrainz.org" + USER + "/playing-now"
 now_data = requests.get(now_url, timeout=10).json().get("payload", {}).get("listens", [])
 
 if now_data:
     meta = now_data[0].get("track_metadata", {})
     is_playing = True
 else:
-    recent_url = f"https://listenbrainz.org{USER}/listens?count=1"
+    recent_url = "https://listenbrainz.org" + USER + "/listens?count=1"
     recent_data = requests.get(recent_url, timeout=10).json().get("payload", {}).get("listens", [])
     meta = recent_data[0].get("track_metadata", {}) if recent_data else {}
     is_playing = False
