@@ -1,5 +1,4 @@
 import json
-import os
 import requests
 
 USER = "burgerman222"
@@ -16,9 +15,7 @@ else:
 title = meta.get("track_name", "No Track")
 artist = meta.get("artist_name", "Apple Music")
 
-# Format required by Divoom DIY Net Data Clock (DataUrlSwitch1)
 payload = {"DispData": f"{title} - {artist}"}
 
-os.makedirs("docs", exist_ok=True)
-with open("docs/nowplaying.json", "w", encoding="utf-8") as f:
+with open("nowplaying.json", "w", encoding="utf-8") as f:
     json.dump(payload, f)
