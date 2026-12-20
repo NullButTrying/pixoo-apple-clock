@@ -27,9 +27,9 @@ jobs:
       - name: Generate Divoom JSON
         run: python generate.py
 
-      - name: Commit JSON to GitHub Pages
+      - name: Commit JSON to Root
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@https://github.com"
-          git add docs/nowplaying.json
+          git add nowplaying.json
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update now playing json" && git push)
